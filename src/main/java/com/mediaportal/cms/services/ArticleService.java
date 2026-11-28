@@ -1,10 +1,14 @@
 package com.mediaportal.cms.services;
 
+import com.mediaportal.cms.dtos.ArticleRequestDto;
+import com.mediaportal.cms.dtos.ArticleResponseDto;
+import com.mediaportal.cms.mappers.ArticleMapper;
 import com.mediaportal.cms.models.Article;
 import com.mediaportal.cms.repositories.ArticleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
@@ -13,27 +17,28 @@ import java.util.UUID;
 public class ArticleService {
 
     private final ArticleRepository articleRepository;
+    private final ArticleMapper articleMapper;
 
-    public Article create(Article article) {
-        return articleRepository.save(article);
+    public ArticleResponseDto create(ArticleRequestDto dto) {
+        Article article = articleMapper.toEntity(dto);
+        article.setPublicationDate(new Date());
+        return articleMapper.toResponseDto(articleRepository.save(article));
     }
 
-    public List<Article> getAll() {
-        return articleRepository.findAll();
+    public List<ArticleResponseDto> getAll() {
+        return articleRepository.findAll().stream()
+                .map(articleMapper::toResponseDto)
+                .toList();
     }
 
-    public Article getById(UUID id) {
-        return articleRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Статья не найдена: " + id));
+    public ArticleResponseDto getById(UUID id) {
+        return articleMapper.toResponseDto(findEntityById(id));
     }
 
-    public Article update(UUID id, Article updatedData) {
-        Article existing = getById(id);
-        existing.setHeader(updatedData.getHeader());
-        existing.setText(updatedData.getText());
-        existing.setAuthors(updatedData.getAuthors());
-        existing.setPublicationDate(updatedData.getPublicationDate());
-        return articleRepository.save(existing);
+    public ArticleResponseDto update(UUID id, ArticleRequestDto dto) {
+        Article existing = findEntityById(id);
+        articleMapper.updateEntity(existing, dto);
+        return articleMapper.toResponseDto(articleRepository.save(existing));
     }
 
     public void delete(UUID id) {
@@ -41,5 +46,10 @@ public class ArticleService {
             throw new RuntimeException("Статья не найдена: " + id);
         }
         articleRepository.deleteById(id);
+    }
+
+    private Article findEntityById(UUID id) {
+        return articleRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Статья не найдена: " + id));
     }
 }
