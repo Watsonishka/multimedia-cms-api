@@ -1,11 +1,8 @@
 package com.mediaportal.cms.services;
 
-import com.mediaportal.cms.dtos.ArticleRequestDto;
-import com.mediaportal.cms.dtos.ArticleResponseDto;
 import com.mediaportal.cms.dtos.EpisodeRequestDto;
 import com.mediaportal.cms.dtos.EpisodeResponseDto;
 import com.mediaportal.cms.mappers.EpisodeMapper;
-import com.mediaportal.cms.models.Article;
 import com.mediaportal.cms.models.Episode;
 import com.mediaportal.cms.models.Podcast;
 import com.mediaportal.cms.repositories.EpisodeRepository;
@@ -13,7 +10,6 @@ import com.mediaportal.cms.repositories.PodcastRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 

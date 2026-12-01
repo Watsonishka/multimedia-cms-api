@@ -1,5 +1,8 @@
 package com.mediaportal.cms.services;
 
+import com.mediaportal.cms.dtos.VideoRequestDto;
+import com.mediaportal.cms.dtos.VideoResponseDto;
+import com.mediaportal.cms.mappers.VideoMapper;
 import com.mediaportal.cms.models.Video;
 import com.mediaportal.cms.repositories.VideoRepository;
 import lombok.RequiredArgsConstructor;
@@ -13,26 +16,27 @@ import java.util.UUID;
 public class VideoService {
 
     private final VideoRepository videoRepository;
+    private final VideoMapper videoMapper;
 
-    public Video create(Video video) {
-        return videoRepository.save(video);
+    public VideoResponseDto create(VideoRequestDto dto) {
+        Video video = videoMapper.toEntity(dto);
+        return videoMapper.toResponseDto(videoRepository.save(video));
     }
 
-    public List<Video> getAll() {
-        return videoRepository.findAll();
+    public List<VideoResponseDto> getAll() {
+        return videoRepository.findAll().stream()
+                .map(videoMapper::toResponseDto)
+                .toList();
     }
 
-    public Video getById(UUID id) {
-        return videoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Видео не найдено: " + id));
+    public VideoResponseDto getById(UUID id) {
+        return videoMapper.toResponseDto(findEntityById(id));
     }
 
-    public Video update(UUID id, Video updatedData) {
-        Video existing = getById(id);
-        existing.setHeader(updatedData.getHeader());
-        existing.setURL(updatedData.getURL());
-        existing.setDuration(updatedData.getDuration());
-        return videoRepository.save(existing);
+    public VideoResponseDto update(UUID id, VideoRequestDto dto) {
+        Video existing = findEntityById(id);
+        videoMapper.updateEntity(existing, dto);
+        return videoMapper.toResponseDto(videoRepository.save(existing));
     }
 
     public void delete(UUID id) {
@@ -40,5 +44,10 @@ public class VideoService {
             throw new RuntimeException("Видео не найдено: " + id);
         }
         videoRepository.deleteById(id);
+    }
+
+    private Video findEntityById(UUID id) {
+        return videoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Видео не найдено: " + id));
     }
 }

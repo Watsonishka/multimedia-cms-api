@@ -1,8 +1,9 @@
 package com.mediaportal.cms.services;
 
-import com.mediaportal.cms.models.Episode;
+import com.mediaportal.cms.dtos.PodcastRequestDto;
+import com.mediaportal.cms.dtos.PodcastResponseDto;
+import com.mediaportal.cms.mappers.PodcastMapper;
 import com.mediaportal.cms.models.Podcast;
-import com.mediaportal.cms.repositories.EpisodeRepository;
 import com.mediaportal.cms.repositories.PodcastRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -15,24 +16,25 @@ import java.util.UUID;
 public class PodcastService {
 
     private final PodcastRepository podcastRepository;
+    private final PodcastMapper podcastMapper;
 
-    public Podcast create(Podcast podcast) {
-        return  podcastRepository.save(podcast);
+    public PodcastResponseDto create(PodcastRequestDto dto) {
+        Podcast podcast = podcastMapper.toEntity(dto);
+        return podcastMapper.toResponseDto(podcastRepository.save(podcast));
     }
 
-    public List<Podcast> getAll() {
-        return podcastRepository.findAll();
+    public List<PodcastResponseDto> getAll() {
+        return podcastRepository.findAll().stream()
+                .map(podcastMapper::toResponseDto)
+                .toList();
     }
 
-    public Podcast getById(UUID id) {
-        return podcastRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Подкаст не найден: " + id));
-    }
+    public PodcastResponseDto getById(UUID id) {return podcastMapper.toResponseDto(findEntityById(id));}
 
-    public Podcast update(UUID id, Podcast updatedData) {
-        Podcast existing = getById(id);
-        existing.setHeader(updatedData.getHeader());
-        return podcastRepository.save(existing);
+    public PodcastResponseDto update(UUID id, PodcastRequestDto dto) {
+        Podcast existing = findEntityById(id);
+        podcastMapper.updateEntity(existing, dto);
+        return podcastMapper.toResponseDto(podcastRepository.save(existing));
     }
 
     public void delete(UUID id) {
@@ -40,5 +42,10 @@ public class PodcastService {
             throw new RuntimeException("Подкаст не найден: " + id);
         }
         podcastRepository.deleteById(id);
+    }
+
+    private Podcast findEntityById(UUID id) {
+        return podcastRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Подкаст не найден: " + id));
     }
 }
