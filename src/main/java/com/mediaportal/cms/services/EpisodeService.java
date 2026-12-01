@@ -1,5 +1,6 @@
 package com.mediaportal.cms.services;
 
+import com.mediaportal.cms.dtos.ArticleResponseDto;
 import com.mediaportal.cms.dtos.EpisodeRequestDto;
 import com.mediaportal.cms.dtos.EpisodeResponseDto;
 import com.mediaportal.cms.mappers.EpisodeMapper;
@@ -27,7 +28,6 @@ public class EpisodeService {
 
         Episode episode = episodeMapper.toEntity(dto);
         episode.setPodcast(podcast);
-
         int nextNumber = episodeRepository.findMaxNumberByPodcastId(podcastId) + 1;
         episode.setNumber(nextNumber);
 
