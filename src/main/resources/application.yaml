@@ -1,3 +1,10 @@
 spring:
   application:
     name: multimedia-cms-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/multimedia_cms}
+    username: ${DB_USER:cms}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
