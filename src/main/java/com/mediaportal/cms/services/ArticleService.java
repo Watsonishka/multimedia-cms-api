@@ -7,6 +7,7 @@ import com.mediaportal.cms.models.Article;
 import com.mediaportal.cms.repositories.ArticleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import com.mediaportal.cms.exceptions.ResourceNotFoundException;
 
 import java.util.Date;
 import java.util.List;
@@ -43,13 +44,13 @@ public class ArticleService {
 
     public void delete(UUID id) {
         if (!articleRepository.existsById(id)) {
-            throw new RuntimeException("Статья не найдена: " + id);
+            throw new ResourceNotFoundException("Статья не найдена: " + id);
         }
         articleRepository.deleteById(id);
     }
 
     private Article findEntityById(UUID id) {
         return articleRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Статья не найдена: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Статья не найдена: " + id));
     }
 }

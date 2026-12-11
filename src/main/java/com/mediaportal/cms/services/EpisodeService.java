@@ -3,6 +3,7 @@ package com.mediaportal.cms.services;
 import com.mediaportal.cms.dtos.ArticleResponseDto;
 import com.mediaportal.cms.dtos.EpisodeRequestDto;
 import com.mediaportal.cms.dtos.EpisodeResponseDto;
+import com.mediaportal.cms.exceptions.ResourceNotFoundException;
 import com.mediaportal.cms.mappers.EpisodeMapper;
 import com.mediaportal.cms.models.Episode;
 import com.mediaportal.cms.models.Podcast;
@@ -24,7 +25,7 @@ public class EpisodeService {
 
     public EpisodeResponseDto create(UUID podcastId, EpisodeRequestDto dto) {
         Podcast podcast = podcastRepository.findById(podcastId)
-                .orElseThrow(() -> new RuntimeException("Подкаст не найден: " + podcastId));
+                .orElseThrow(() -> new ResourceNotFoundException("Подкаст не найден: " + podcastId));
 
         Episode episode = episodeMapper.toEntity(dto);
         episode.setPodcast(podcast);
@@ -52,13 +53,13 @@ public class EpisodeService {
 
     public void delete(UUID id) {
         if (!episodeRepository.existsById(id)) {
-            throw new RuntimeException("Эпизод не найден: " + id);
+            throw new ResourceNotFoundException("Эпизод не найден: " + id);
         }
         episodeRepository.deleteById(id);
     }
 
     private Episode findEntityById(UUID id) {
         return episodeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Эпизод не найден: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Эпизод не найден: " + id));
     }
 }

@@ -2,6 +2,7 @@ package com.mediaportal.cms.services;
 
 import com.mediaportal.cms.dtos.VideoRequestDto;
 import com.mediaportal.cms.dtos.VideoResponseDto;
+import com.mediaportal.cms.exceptions.ResourceNotFoundException;
 import com.mediaportal.cms.mappers.VideoMapper;
 import com.mediaportal.cms.models.Video;
 import com.mediaportal.cms.repositories.VideoRepository;
@@ -41,13 +42,13 @@ public class VideoService {
 
     public void delete(UUID id) {
         if (!videoRepository.existsById(id)) {
-            throw new RuntimeException("Видео не найдено: " + id);
+            throw new ResourceNotFoundException("Видео не найдено: " + id);
         }
         videoRepository.deleteById(id);
     }
 
     private Video findEntityById(UUID id) {
         return videoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Видео не найдено: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Видео не найдено: " + id));
     }
 }
