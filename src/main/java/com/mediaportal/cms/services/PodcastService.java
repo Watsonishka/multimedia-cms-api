@@ -1,11 +1,16 @@
 package com.mediaportal.cms.services;
 
+import com.mediaportal.cms.dtos.EpisodeRequestDto;
+import com.mediaportal.cms.dtos.PodcastCreateRequestDto;
 import com.mediaportal.cms.dtos.PodcastRequestDto;
 import com.mediaportal.cms.dtos.PodcastResponseDto;
 import com.mediaportal.cms.exceptions.ResourceNotFoundException;
+import com.mediaportal.cms.mappers.EpisodeMapper;
 import com.mediaportal.cms.mappers.PodcastMapper;
+import com.mediaportal.cms.models.Episode;
 import com.mediaportal.cms.models.Podcast;
 import com.mediaportal.cms.repositories.PodcastRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -18,10 +23,22 @@ public class PodcastService {
 
     private final PodcastRepository podcastRepository;
     private final PodcastMapper podcastMapper;
+    private final EpisodeMapper episodeMapper;
 
-    public PodcastResponseDto create(PodcastRequestDto dto) {
+    @Transactional
+    public PodcastResponseDto create(PodcastCreateRequestDto dto) {
         Podcast podcast = podcastMapper.toEntity(dto);
-        return podcastMapper.toResponseDto(podcastRepository.save(podcast));
+
+        int number = 1;
+        for (EpisodeRequestDto episodeDto : dto.getEpisodes()) {
+            Episode episode = episodeMapper.toEntity(episodeDto);
+            episode.setNumber(number);
+            addEpisode(podcast, episode);
+            number++;
+        }
+
+        Podcast savedPodcast = podcastRepository.save(podcast);
+        return podcastMapper.toResponseDto(savedPodcast);
     }
 
     public List<PodcastResponseDto> getAll() {
@@ -48,5 +65,10 @@ public class PodcastService {
     private Podcast findEntityById(UUID id) {
         return podcastRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Подкаст не найден: " + id));
+    }
+
+    private void addEpisode(Podcast podcast, Episode episode) {
+        episode.setPodcast(podcast);
+        podcast.getEpisodes().add(episode);
     }
 }

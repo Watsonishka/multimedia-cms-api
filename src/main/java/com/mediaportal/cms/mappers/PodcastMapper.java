@@ -1,5 +1,6 @@
 package com.mediaportal.cms.mappers;
 
+import com.mediaportal.cms.dtos.PodcastCreateRequestDto;
 import com.mediaportal.cms.dtos.PodcastRequestDto;
 import com.mediaportal.cms.dtos.PodcastResponseDto;
 import com.mediaportal.cms.models.Podcast;
@@ -12,9 +13,9 @@ public class PodcastMapper {
 
     private final EpisodeMapper episodeMapper;
 
-    public Podcast toEntity(PodcastRequestDto dto) {
+    public Podcast toEntity(PodcastCreateRequestDto dto) {
         Podcast podcast = new Podcast();
-        updateEntity(podcast, dto);
+        podcast.setHeader(dto.getHeader());
         return podcast;
     }
 

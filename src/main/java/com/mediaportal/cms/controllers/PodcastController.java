@@ -1,5 +1,6 @@
 package com.mediaportal.cms.controllers;
 
+import com.mediaportal.cms.dtos.PodcastCreateRequestDto;
 import com.mediaportal.cms.dtos.PodcastRequestDto;
 import com.mediaportal.cms.dtos.PodcastResponseDto;
 import com.mediaportal.cms.services.PodcastService;
@@ -20,9 +21,7 @@ public class PodcastController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public PodcastResponseDto create(@Valid @RequestBody PodcastRequestDto dto) {
-        return podcastService.create(dto);
-    }
+    public PodcastResponseDto create(@Valid @RequestBody PodcastCreateRequestDto dto) {return podcastService.create(dto);}
 
     @GetMapping
     public List<PodcastResponseDto> getAll() {
