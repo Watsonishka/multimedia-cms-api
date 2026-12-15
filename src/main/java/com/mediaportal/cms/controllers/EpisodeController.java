@@ -31,19 +31,20 @@ public class EpisodeController {
     }
 
     @GetMapping("/{id}")
-    public EpisodeResponseDto getById(@PathVariable UUID id) {
-        return episodeService.getById(id);
+    public EpisodeResponseDto getById(@PathVariable UUID podcastId, @PathVariable UUID id ) {
+        return episodeService.getById(podcastId, id);
     }
 
     @PutMapping("/{id}")
-    public EpisodeResponseDto update(@PathVariable UUID id,
+    public EpisodeResponseDto update(@PathVariable UUID podcastId,
+                                     @PathVariable UUID id,
                                      @Valid @RequestBody EpisodeRequestDto dto) {
-        return episodeService.update(id, dto);
+        return episodeService.update(podcastId, id, dto);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable UUID id) {
-        episodeService.delete(id);
+    public void delete(@PathVariable UUID podcastId, @PathVariable UUID id) {
+        episodeService.delete(podcastId, id);
     }
 }

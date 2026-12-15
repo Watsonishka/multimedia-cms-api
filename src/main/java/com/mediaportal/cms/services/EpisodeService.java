@@ -41,25 +41,31 @@ public class EpisodeService {
                 .toList();
     }
 
-    public EpisodeResponseDto getById(UUID id) {
-        return episodeMapper.toResponseDto(findEntityById(id));
+    public EpisodeResponseDto getById(UUID podcastId, UUID id) {
+        return episodeMapper.toResponseDto(findEntityById(podcastId,id));
     }
 
-    public EpisodeResponseDto update(UUID id, EpisodeRequestDto dto) {
-        Episode existing = findEntityById(id);
+    public EpisodeResponseDto update(UUID podcastId, UUID id, EpisodeRequestDto dto) {
+        Episode existing = findEntityById(podcastId, id);
         episodeMapper.updateEntity(existing, dto);
         return episodeMapper.toResponseDto(episodeRepository.save(existing));
     }
 
-    public void delete(UUID id) {
-        if (!episodeRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Эпизод не найден: " + id);
-        }
-        episodeRepository.deleteById(id);
+    public void delete(UUID podcastId, UUID id) {
+        Episode episode = findEntityById(podcastId, id);
+        episodeRepository.delete(episode);
     }
 
-    private Episode findEntityById(UUID id) {
-        return episodeRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Эпизод не найден: " + id));
+    private Episode findEntityById(UUID podcastId, UUID id) {
+        Episode episode = episodeRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Эпизод не найден: " + id));
+
+        if (!podcastId.equals(episode.getPodcast().getId())) {
+            throw new ResourceNotFoundException(
+                    "Эпизод " + id + " не найден в подкасте " + podcastId);
+        }
+
+        return episode;
     }
 }
