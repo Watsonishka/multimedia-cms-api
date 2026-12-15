@@ -20,7 +20,7 @@ public class EpisodeResponseDto {
 
     private String header;
 
-    private String URL;
+    private String url;
 
     private Duration duration;
 

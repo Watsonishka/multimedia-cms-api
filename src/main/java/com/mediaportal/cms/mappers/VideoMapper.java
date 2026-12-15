@@ -16,7 +16,7 @@ public class VideoMapper {
 
     public void updateEntity(Video existing, VideoRequestDto dto) {
         existing.setHeader(dto.getHeader());
-        existing.setURL(dto.getURL());
+        existing.setURL(dto.getUrl());
         existing.setDuration(dto.getDuration());
     }
 

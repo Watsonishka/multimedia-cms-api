@@ -19,7 +19,7 @@ public class VideoRequestDto {
 
     @NotBlank(message = "URL не может быть пустой")
     @URL(message = "Некорректный формат URL")
-    private String URL;
+    private String url;
 
     @NotNull(message = "Длительность должна быть указана")
     @DurationMin(seconds = 1, message = "Длительность видео должна быть больше 0 секунд")

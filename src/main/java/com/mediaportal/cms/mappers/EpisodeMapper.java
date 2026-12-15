@@ -16,7 +16,7 @@ public class EpisodeMapper {
 
     public void updateEntity(Episode existing, EpisodeRequestDto dto) {
         existing.setHeader(dto.getHeader());
-        existing.setURL(dto.getURL());
+        existing.setURL(dto.getUrl());
         existing.setDuration(dto.getDuration());
     }
 

@@ -1,13 +1,10 @@
 package com.mediaportal.cms;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class MultimediaCmsApiApplicationTests {
+class MultimediaCmsApiApplicationTests extends ApiTestSupport {
 
     @Test
     void contextLoads() {
     }
-
 }
