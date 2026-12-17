@@ -13,17 +13,31 @@ services:
       timeout: 3s
       retries: 10
 
+  mongo:
+    image: mongo:8.0
+    volumes:
+      - mongodata:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ ping: 1 })"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
   app:
     build: .
     environment:
       DB_URL: jdbc:postgresql://db:5432/multimedia_cms
       DB_USER: cms
       DB_PASSWORD: ${CMS_DB_PASSWORD:-cms_local_dev}
+      MONGO_URI: mongodb://mongo:27017/multimedia_cms_comments
     depends_on:
       db:
+        condition: service_healthy
+      mongo:
         condition: service_healthy
     ports:
       - "127.0.0.1:8081:8080"
 
 volumes:
   pgdata:
+  mongodata:
