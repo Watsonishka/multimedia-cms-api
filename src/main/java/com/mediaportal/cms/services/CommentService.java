@@ -1,12 +1,25 @@
 package com.mediaportal.cms.services;
 
+import com.mediaportal.cms.dtos.CommentReplyResponseDto;
 import com.mediaportal.cms.dtos.CommentRequestDto;
 import com.mediaportal.cms.dtos.CommentResponseDto;
+import com.mediaportal.cms.dtos.CommentUpdateRequestDto;
+import com.mediaportal.cms.exceptions.CommentDeletedException;
 import com.mediaportal.cms.exceptions.ResourceNotFoundException;
+import com.mediaportal.cms.mappers.CommentMapper;
+import com.mediaportal.cms.mappers.CommentReplyMapper;
 import com.mediaportal.cms.models.Comment;
+import com.mediaportal.cms.models.CommentReply;
+import com.mediaportal.cms.models.ContentType;
 import com.mediaportal.cms.repositories.ArticleRepository;
 import com.mediaportal.cms.repositories.CommentRepository;
+import com.mediaportal.cms.repositories.PodcastRepository;
+import com.mediaportal.cms.repositories.VideoRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -17,49 +30,182 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class CommentService {
 
-    private static final String ARTICLE = "ARTICLE";
-
+    private final VideoRepository videoRepository;
+    private final PodcastRepository podcastRepository;
     private final ArticleRepository articleRepository;
     private final CommentRepository commentRepository;
+    private final MongoTemplate mongoTemplate;
+    private final CommentMapper commentMapper;
+    private final CommentReplyMapper commentReplyMapper;
 
-    public CommentResponseDto createForArticle(UUID articleId, CommentRequestDto dto) {
-        requireArticle(articleId);
+    public CommentResponseDto create(
+            ContentType contentType, UUID contentId, CommentRequestDto dto
+    ) {
+        requireContent(contentType, contentId);
 
-        Comment comment = new Comment();
-        comment.setContentType(ARTICLE);
-        comment.setContentId(articleId.toString());
-        comment.setAuthor(dto.author());
-        comment.setText(dto.text());
-        comment.setCreatedAt(new Date());
+        Comment comment = commentMapper.toEntity(
+                dto, contentType.name(), contentId.toString(), new Date());
 
-        return toResponseDto(commentRepository.save(comment));
+        return commentMapper.toResponseDto(commentRepository.save(comment));
     }
 
-    public List<CommentResponseDto> getForArticle(UUID articleId) {
-        requireArticle(articleId);
+    public List<CommentResponseDto> getAll(ContentType contentType, UUID contentId) {
+        requireContent(contentType, contentId);
 
-        return commentRepository
-                .findByContentTypeAndContentIdOrderByCreatedAtAsc(
-                        ARTICLE, articleId.toString())
-                .stream()
-                .map(this::toResponseDto)
+        return findRoots(contentType, contentId).stream()
+                .map(commentMapper::toResponseDto)
                 .toList();
     }
 
-    private void requireArticle(UUID articleId) {
-        if (!articleRepository.existsById(articleId)) {
-            throw new ResourceNotFoundException("Статья не найдена: " + articleId);
+    public CommentReplyResponseDto addReply(
+            ContentType contentType, UUID contentId, String commentId, CommentRequestDto dto
+    ) {
+        requireContent(contentType, contentId);
+        CommentLocation location = findCommentLocation(contentType, contentId, commentId);
+
+        CommentReply reply = commentReplyMapper.toEntity(
+                dto, UUID.randomUUID().toString(), new Date());
+
+        Update update = new Update().push(location.field("replies"), reply);
+        updateComment(contentType, contentId, commentId, location, update);
+
+        return commentReplyMapper.toResponseDto(reply);
+    }
+
+    public void delete(ContentType contentType, UUID contentId, String commentId) {
+        requireContent(contentType, contentId);
+        CommentLocation location = findCommentLocation(contentType, contentId, commentId);
+
+        Update update = new Update()
+                .set(location.field("deleted"), true)
+                .unset(location.field("text"));
+
+        updateComment(contentType, contentId, commentId, location, update);
+    }
+
+    public void edit(
+            ContentType contentType,
+            UUID contentId,
+            String commentId,
+            CommentUpdateRequestDto dto
+    ) {
+        requireContent(contentType, contentId);
+        CommentLocation location = findCommentLocation(contentType, contentId, commentId);
+
+        Query query = rootCommentQuery(contentType, contentId, location)
+                .addCriteria(Criteria.where(location.field("deleted")).ne(true));
+
+        Update update = new Update().set(location.field("text"), dto.text());
+
+        long matchedCount = mongoTemplate
+                .updateFirst(query, update, Comment.class)
+                .getMatchedCount();
+
+        if (matchedCount > 0) {
+            return;
+        }
+
+        Query deletedQuery = rootCommentQuery(contentType, contentId, location)
+                .addCriteria(Criteria.where(location.field("deleted")).is(true));
+
+        if (mongoTemplate.exists(deletedQuery, Comment.class)) {
+            throw new CommentDeletedException(
+                    "Удалённый комментарий нельзя редактировать: " + commentId);
+        }
+
+        throw commentNotFound(contentType, contentId, commentId);
+    }
+
+    private void requireContent(ContentType contentType, UUID contentId) {
+        boolean exists = switch (contentType) {
+            case ARTICLE -> articleRepository.existsById(contentId);
+            case VIDEO -> videoRepository.existsById(contentId);
+            case PODCAST -> podcastRepository.existsById(contentId);
+        };
+
+        if (!exists) {
+            throw new ResourceNotFoundException(
+                    "Материал " + contentType + " не найден: " + contentId);
         }
     }
 
-    private CommentResponseDto toResponseDto(Comment comment) {
-        return new CommentResponseDto(
-                comment.getId(),
-                comment.getContentType(),
-                comment.getContentId(),
-                comment.getAuthor(),
-                comment.getText(),
-                comment.getCreatedAt()
-        );
+    private List<Comment> findRoots(ContentType contentType, UUID contentId) {
+        return commentRepository.findByContentTypeAndContentIdOrderByCreatedAtAsc(
+                contentType.name(), contentId.toString());
+    }
+
+    private String findReplyPath(
+            List<CommentReply> replies, String commentId, String arrayPath
+    ) {
+        for (int index = 0; index < replies.size(); index++) {
+            CommentReply reply = replies.get(index);
+            String replyPath = arrayPath + "." + index;
+
+            if (commentId.equals(reply.getId())) {
+                return replyPath;
+            }
+
+            String nestedPath = findReplyPath(
+                    reply.getReplies(), commentId, replyPath + ".replies");
+
+            if (nestedPath != null) {
+                return nestedPath;
+            }
+        }
+
+        return null;
+    }
+
+    private CommentLocation findCommentLocation(
+            ContentType contentType, UUID contentId, String commentId
+    ) {
+        for (Comment root : findRoots(contentType, contentId)) {
+            if (commentId.equals(root.getId())) {
+                return new CommentLocation(root.getId(), "");
+            }
+
+            String path = findReplyPath(root.getReplies(), commentId, "replies");
+            if (path != null) {
+                return new CommentLocation(root.getId(), path);
+            }
+        }
+
+        throw commentNotFound(contentType, contentId, commentId);
+    }
+
+    private void updateComment(
+            ContentType contentType,
+            UUID contentId,
+            String commentId,
+            CommentLocation location,
+            Update update
+    ) {
+        Query query = rootCommentQuery(contentType, contentId, location);
+
+        if (mongoTemplate.updateFirst(query, update, Comment.class).getMatchedCount() == 0) {
+            throw commentNotFound(contentType, contentId, commentId);
+        }
+    }
+
+    private Query rootCommentQuery(
+            ContentType contentType, UUID contentId, CommentLocation location
+    ) {
+        return Query.query(Criteria.where("id").is(location.rootId())
+                .and("contentType").is(contentType.name())
+                .and("contentId").is(contentId.toString()));
+    }
+
+    private ResourceNotFoundException commentNotFound(
+            ContentType contentType, UUID contentId, String commentId
+    ) {
+        return new ResourceNotFoundException(
+                "Комментарий " + commentId + " не найден у материала "
+                        + contentType + " " + contentId);
+    }
+
+    private record CommentLocation(String rootId, String path) {
+        String field(String name) {
+            return path.isEmpty() ? name : path + "." + name;
+        }
     }
 }

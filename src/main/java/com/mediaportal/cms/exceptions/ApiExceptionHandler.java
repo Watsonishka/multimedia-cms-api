@@ -18,6 +18,12 @@ public class ApiExceptionHandler {
         return new ApiError("NOT_FOUND", exception.getMessage(), List.of());
     }
 
+    @ExceptionHandler(CommentDeletedException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiError handleCommentDeleted(CommentDeletedException exception) {
+        return new ApiError("COMMENT_DELETED", exception.getMessage(), List.of());
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ApiError handleValidation(MethodArgumentNotValidException exception) {

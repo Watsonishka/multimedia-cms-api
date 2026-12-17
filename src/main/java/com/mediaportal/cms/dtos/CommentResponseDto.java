@@ -1,6 +1,7 @@
 package com.mediaportal.cms.dtos;
 
 import java.util.Date;
+import java.util.List;
 
 public record CommentResponseDto(
         String id,
@@ -8,6 +9,8 @@ public record CommentResponseDto(
         String contentId,
         String author,
         String text,
-        Date createdAt
+        boolean deleted,
+        Date createdAt,
+        List<CommentReplyResponseDto> replies
 ) {
 }

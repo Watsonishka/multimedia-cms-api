@@ -1,24 +1,22 @@
 package com.mediaportal.cms.controllers;
 
+import com.mediaportal.cms.dtos.CommentReplyResponseDto;
 import com.mediaportal.cms.dtos.CommentRequestDto;
 import com.mediaportal.cms.dtos.CommentResponseDto;
+import com.mediaportal.cms.dtos.CommentUpdateRequestDto;
+import com.mediaportal.cms.exceptions.ResourceNotFoundException;
+import com.mediaportal.cms.models.ContentType;
 import com.mediaportal.cms.services.CommentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/articles/{articleId}/comments")
+@RequestMapping("/api/{resource:articles|videos|podcasts}/{contentId}/comments")
 @RequiredArgsConstructor
 public class CommentController {
 
@@ -26,13 +24,61 @@ public class CommentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public CommentResponseDto create(@PathVariable UUID articleId,
-                                     @Valid @RequestBody CommentRequestDto dto) {
-        return commentService.createForArticle(articleId, dto);
+    public CommentResponseDto create(
+            @PathVariable String resource,
+            @PathVariable UUID contentId,
+            @Valid @RequestBody CommentRequestDto dto
+    ) {
+        return commentService.create(toContentType(resource), contentId, dto);
     }
 
     @GetMapping
-    public List<CommentResponseDto> getAll(@PathVariable UUID articleId) {
-        return commentService.getForArticle(articleId);
+    public List<CommentResponseDto> getAll(
+            @PathVariable String resource,
+            @PathVariable UUID contentId
+    ) {
+        return commentService.getAll(toContentType(resource), contentId);
+    }
+
+    @PostMapping("/{commentId}/replies")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CommentReplyResponseDto addReply(
+            @PathVariable String resource,
+            @PathVariable UUID contentId,
+            @PathVariable String commentId,
+            @Valid @RequestBody CommentRequestDto dto
+    ) {
+        return commentService.addReply(toContentType(resource), contentId, commentId, dto);
+    }
+
+    @DeleteMapping("/{commentId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(
+            @PathVariable String resource,
+            @PathVariable UUID contentId,
+            @PathVariable String commentId
+    ) {
+        commentService.delete(toContentType(resource), contentId, commentId);
+    }
+
+    @PatchMapping("/{commentId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void edit(
+            @PathVariable String resource,
+            @PathVariable UUID contentId,
+            @PathVariable String commentId,
+            @Valid @RequestBody CommentUpdateRequestDto dto
+    ) {
+        commentService.edit(toContentType(resource), contentId, commentId, dto);
+    }
+
+    private ContentType toContentType(String resource) {
+        return switch (resource) {
+            case "articles" -> ContentType.ARTICLE;
+            case "videos" -> ContentType.VIDEO;
+            case "podcasts" -> ContentType.PODCAST;
+            default -> throw new ResourceNotFoundException(
+                    "Тип материала не найден: " + resource);
+        };
     }
 }
