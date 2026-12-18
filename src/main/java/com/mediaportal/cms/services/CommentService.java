@@ -38,37 +38,25 @@ public class CommentService {
     private final CommentMapper commentMapper;
     private final CommentReplyMapper commentReplyMapper;
 
-    public CommentResponseDto create(
-            ContentType contentType, UUID contentId, CommentRequestDto dto
-    ) {
+    public CommentResponseDto create(ContentType contentType, UUID contentId, CommentRequestDto dto) {
         requireContent(contentType, contentId);
-
-        Comment comment = commentMapper.toEntity(
-                dto, contentType.name(), contentId.toString(), new Date());
-
+        Comment comment = commentMapper.toEntity(dto, contentType, contentId.toString(), new Date());
         return commentMapper.toResponseDto(commentRepository.save(comment));
     }
 
     public List<CommentResponseDto> getAll(ContentType contentType, UUID contentId) {
         requireContent(contentType, contentId);
-
         return findRoots(contentType, contentId).stream()
                 .map(commentMapper::toResponseDto)
                 .toList();
     }
 
-    public CommentReplyResponseDto addReply(
-            ContentType contentType, UUID contentId, String commentId, CommentRequestDto dto
-    ) {
+    public CommentReplyResponseDto addReply(ContentType contentType, UUID contentId, String commentId, CommentRequestDto dto) {
         requireContent(contentType, contentId);
         CommentLocation location = findCommentLocation(contentType, contentId, commentId);
-
-        CommentReply reply = commentReplyMapper.toEntity(
-                dto, UUID.randomUUID().toString(), new Date());
-
+        CommentReply reply = commentReplyMapper.toEntity(dto, UUID.randomUUID().toString(), new Date());
         Update update = new Update().push(location.field("replies"), reply);
         updateComment(contentType, contentId, commentId, location, update);
-
         return commentReplyMapper.toResponseDto(reply);
     }
 
@@ -79,22 +67,15 @@ public class CommentService {
         Update update = new Update()
                 .set(location.field("deleted"), true)
                 .unset(location.field("text"));
-
         updateComment(contentType, contentId, commentId, location, update);
     }
 
-    public void edit(
-            ContentType contentType,
-            UUID contentId,
-            String commentId,
-            CommentUpdateRequestDto dto
-    ) {
+    public void edit(ContentType contentType, UUID contentId, String commentId, CommentUpdateRequestDto dto) {
         requireContent(contentType, contentId);
         CommentLocation location = findCommentLocation(contentType, contentId, commentId);
 
         Query query = rootCommentQuery(contentType, contentId, location)
                 .addCriteria(Criteria.where(location.field("deleted")).ne(true));
-
         Update update = new Update().set(location.field("text"), dto.text());
 
         long matchedCount = mongoTemplate
@@ -109,10 +90,8 @@ public class CommentService {
                 .addCriteria(Criteria.where(location.field("deleted")).is(true));
 
         if (mongoTemplate.exists(deletedQuery, Comment.class)) {
-            throw new CommentDeletedException(
-                    "Удалённый комментарий нельзя редактировать: " + commentId);
+            throw new CommentDeletedException("Удалённый комментарий нельзя редактировать: " + commentId);
         }
-
         throw commentNotFound(contentType, contentId, commentId);
     }
 
@@ -124,19 +103,15 @@ public class CommentService {
         };
 
         if (!exists) {
-            throw new ResourceNotFoundException(
-                    "Материал " + contentType + " не найден: " + contentId);
+            throw new ResourceNotFoundException("Материал " + contentType + " не найден: " + contentId);
         }
     }
 
     private List<Comment> findRoots(ContentType contentType, UUID contentId) {
-        return commentRepository.findByContentTypeAndContentIdOrderByCreatedAtAsc(
-                contentType.name(), contentId.toString());
+        return commentRepository.findByContentTypeAndContentIdOrderByCreatedAtAsc(contentType, contentId.toString());
     }
 
-    private String findReplyPath(
-            List<CommentReply> replies, String commentId, String arrayPath
-    ) {
+    private String findReplyPath(List<CommentReply> replies, String commentId, String arrayPath) {
         for (int index = 0; index < replies.size(); index++) {
             CommentReply reply = replies.get(index);
             String replyPath = arrayPath + "." + index;
@@ -145,20 +120,15 @@ public class CommentService {
                 return replyPath;
             }
 
-            String nestedPath = findReplyPath(
-                    reply.getReplies(), commentId, replyPath + ".replies");
-
+            String nestedPath = findReplyPath(reply.getReplies(), commentId, replyPath + ".replies");
             if (nestedPath != null) {
                 return nestedPath;
             }
         }
-
         return null;
     }
 
-    private CommentLocation findCommentLocation(
-            ContentType contentType, UUID contentId, String commentId
-    ) {
+    private CommentLocation findCommentLocation(ContentType contentType, UUID contentId, String commentId) {
         for (Comment root : findRoots(contentType, contentId)) {
             if (commentId.equals(root.getId())) {
                 return new CommentLocation(root.getId(), "");
@@ -169,17 +139,10 @@ public class CommentService {
                 return new CommentLocation(root.getId(), path);
             }
         }
-
         throw commentNotFound(contentType, contentId, commentId);
     }
 
-    private void updateComment(
-            ContentType contentType,
-            UUID contentId,
-            String commentId,
-            CommentLocation location,
-            Update update
-    ) {
+    private void updateComment(ContentType contentType, UUID contentId, String commentId, CommentLocation location, Update update) {
         Query query = rootCommentQuery(contentType, contentId, location);
 
         if (mongoTemplate.updateFirst(query, update, Comment.class).getMatchedCount() == 0) {
@@ -187,17 +150,13 @@ public class CommentService {
         }
     }
 
-    private Query rootCommentQuery(
-            ContentType contentType, UUID contentId, CommentLocation location
-    ) {
+    private Query rootCommentQuery(ContentType contentType, UUID contentId, CommentLocation location) {
         return Query.query(Criteria.where("id").is(location.rootId())
-                .and("contentType").is(contentType.name())
+                .and("contentType").is(contentType)
                 .and("contentId").is(contentId.toString()));
     }
 
-    private ResourceNotFoundException commentNotFound(
-            ContentType contentType, UUID contentId, String commentId
-    ) {
+    private ResourceNotFoundException commentNotFound( ContentType contentType, UUID contentId, String commentId) {
         return new ResourceNotFoundException(
                 "Комментарий " + commentId + " не найден у материала "
                         + contentType + " " + contentId);

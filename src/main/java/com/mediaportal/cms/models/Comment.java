@@ -17,7 +17,7 @@ public class Comment {
     @Id
     private String id;
 
-    private String contentType;
+    private ContentType contentType;
 
     private String contentId;
 

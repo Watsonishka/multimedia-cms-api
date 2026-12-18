@@ -3,6 +3,7 @@ package com.mediaportal.cms.mappers;
 import com.mediaportal.cms.dtos.CommentRequestDto;
 import com.mediaportal.cms.dtos.CommentResponseDto;
 import com.mediaportal.cms.models.Comment;
+import com.mediaportal.cms.models.ContentType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -15,7 +16,7 @@ public class CommentMapper {
     private final CommentReplyMapper commentReplyMapper;
 
     public Comment toEntity(
-            CommentRequestDto dto, String contentType, String contentId, Date createdAt
+            CommentRequestDto dto, ContentType contentType, String contentId, Date createdAt
     ) {
         Comment comment = new Comment();
         comment.setContentType(contentType);
