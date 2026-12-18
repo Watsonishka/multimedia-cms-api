@@ -585,6 +585,689 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Comments",
+      "item": [
+        {
+          "name": "Получить комментарии под видео",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/videos/{{videoId}}/comments",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "videos",
+                "{{videoId}}",
+                "comments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Получить комментарии под подкастом",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/podcasts/{{podcastId}}/comments",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "podcasts",
+                "{{podcastId}}",
+                "comments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Получить комментарии под  статьей",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/articles/{{articleId}}/comments",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "articles",
+                "{{articleId}}",
+                "comments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Оставить комментарии под видео",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {\r",
+                  "    pm.collectionVariables.set(\"videoCommentId\", pm.response.json().id);\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"author\": \"Иван Иванов\",\r\n  \"text\": \"Тестовый комментарий под видео!\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/videos/{{videoId}}/comments",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "videos",
+                "{{videoId}}",
+                "comments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Оставить комментарии под подкастом",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {\r",
+                  "    pm.collectionVariables.set(\"podcastCommentId\", pm.response.json().id);\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"author\": \"Иван Иванов\",\r\n  \"text\": \"Тестовый комментарий под подкастом!\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/podcasts/{{podcastId}}/comments",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "podcasts",
+                "{{podcastId}}",
+                "comments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Оставить комментарии под статьей",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {\r",
+                  "    pm.collectionVariables.set(\"articleCommentId\", pm.response.json().id); \r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"author\": \"Иван Иванов\",\r\n  \"text\": \"Тестовый комментарий под статьей!\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/articles/{{articleId}}/comments",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "articles",
+                "{{articleId}}",
+                "comments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Оставить комментарий под комментарием под видео",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {\r",
+                  "    pm.collectionVariables.set(\"videoReplyId\", pm.response.json().id);\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"author\": \"Петр Петров\",\r\n  \"text\": \"Ответ на комментарий под видео (тест)\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/videos/{{videoId}}/comments/{{videoCommentId}}/replies",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "videos",
+                "{{videoId}}",
+                "comments",
+                "{{videoCommentId}}",
+                "replies"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Оставить комментарий под комментарием под подкастом",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {\r",
+                  "    pm.collectionVariables.set(\"podcastReplyId\", pm.response.json().id);\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"author\": \"Петр Петров\",\r\n  \"text\": \"Ответ на комментарий под подкастом (тест)\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/podcasts/{{podcastId}}/comments/{{podcastCommentId}}/replies",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "podcasts",
+                "{{podcastId}}",
+                "comments",
+                "{{podcastCommentId}}",
+                "replies"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Оставить комментарий под комментарием под статьей",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {\r",
+                  "    pm.collectionVariables.set(\"articleReplyId\", pm.response.json().id);\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"author\": \"Петр Петров\",\r\n  \"text\": \"Ответ на комментарий под статьей (тест)\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/articles/{{articleId}}/comments/{{articleCommentId}}/replies",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "articles",
+                "{{articleId}}",
+                "comments",
+                "{{articleCommentId}}",
+                "replies"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Удалить комментарии под видео",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/videos/{{videoId}}/comments/{{videoCommentId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "videos",
+                "{{videoId}}",
+                "comments",
+                "{{videoCommentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Удалить комментарии под подкастом",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/podcasts/{{podcastId}}/comments/{{podcastCommentId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "podcasts",
+                "{{podcastId}}",
+                "comments",
+                "{{podcastCommentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Удалить комментарии под  статьей",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/articles/{{articleId}}/comments/{{articleCommentId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "articles",
+                "{{articleId}}",
+                "comments",
+                "{{articleCommentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Удалить комментарий под комментарием под видео",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/videos/{{videoId}}/comments/{{videoReplyId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "videos",
+                "{{videoId}}",
+                "comments",
+                "{{videoReplyId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Удалить комментарий под комментарием под подкастом",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/podcasts/{{podcastId}}/comments/{{podcastReplyId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "podcasts",
+                "{{podcastId}}",
+                "comments",
+                "{{podcastReplyId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Удалить комментарий под комментарием под статьей",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/articles/{{articleId}}/comments/{{articleReplyId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "articles",
+                "{{articleId}}",
+                "comments",
+                "{{articleReplyId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Изменить комментарии под видео",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"text\": \"Тестовый комментарий под видео (изм)\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/videos/{{videoId}}/comments/{{videoCommentId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "videos",
+                "{{videoId}}",
+                "comments",
+                "{{videoCommentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Изменить комментарии под подкастом",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"text\": \"Тестовый комментарий под подкастом (изм)\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/podcasts/{{podcastId}}/comments/{{podcastCommentId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "podcasts",
+                "{{podcastId}}",
+                "comments",
+                "{{podcastCommentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Изменить комментарии под  статьей",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"text\": \"Тестовый комментарий под статьей (изм)\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/articles/{{articleId}}/comments/{{articleCommentId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "articles",
+                "{{articleId}}",
+                "comments",
+                "{{articleCommentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Изменить комментарий под комментарием под видео",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"text\": \"Ответ на комментарий под видео (изм)\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/videos/{{videoId}}/comments/{{videoReplyId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "videos",
+                "{{videoId}}",
+                "comments",
+                "{{videoReplyId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Изменить комментарий под комментарием под подкастом",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"text\": \"Ответ на комментарий под подкаст (изм)\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/podcasts/{{podcastId}}/comments/{{podcastReplyId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "podcasts",
+                "{{podcastId}}",
+                "comments",
+                "{{podcastReplyId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Изменить комментарий под комментарием под статьей",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"text\": \"Ответ на комментарий под статьей (изм)\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/articles/{{articleId}}/comments/{{articleReplyId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "articles",
+                "{{articleId}}",
+                "comments",
+                "{{articleReplyId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [
@@ -598,6 +1281,38 @@
     },
     {
       "key": "podcastId",
+      "value": ""
+    },
+    {
+      "key": "commentId",
+      "value": ""
+    },
+    {
+      "key": "videoCommentId",
+      "value": ""
+    },
+    {
+      "key": "podcastCommentId",
+      "value": ""
+    },
+    {
+      "key": "articleCommentId",
+      "value": ""
+    },
+    {
+      "key": "replyId",
+      "value": ""
+    },
+    {
+      "key": "videoReplyId",
+      "value": ""
+    },
+    {
+      "key": "podcastReplyId",
+      "value": ""
+    },
+    {
+      "key": "articleReplyId",
       "value": ""
     },
     {
