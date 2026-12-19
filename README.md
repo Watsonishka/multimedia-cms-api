@@ -72,7 +72,7 @@ docker compose logs app --tail 60
 
 ## Демонстрация в Postman
 
-Запустите приложение через Compose. В Postman нажмите **Import** и выберите [Multimedia CMS API.postman_collection.json](postman/Multimedia%20CMS%20API.postman_collection.json). Коллекция содержит 41 запрос с базовым адресом `http://localhost:8081`.
+Запустите приложение через Compose. В Postman нажмите **Import** и выберите [Multimedia CMS API.postman_collection.json](postman/Multimedia%20CMS%20API.postman_collection.json). Коллекция содержит 48 запросов с базовым адресом `http://localhost:8081`.
 
 Запускайте запросы в порядке сценария ниже. В экспортированном файле переменные ID пустые. После успешного `POST` скрипт сохранит ID из ответа, а следующие запросы подставят его в адрес.
 
