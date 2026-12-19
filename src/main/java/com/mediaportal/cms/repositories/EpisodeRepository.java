@@ -14,4 +14,6 @@ public interface EpisodeRepository extends JpaRepository<Episode, UUID> {
     int findMaxNumberByPodcastId(@Param("podcastId") UUID podcastId);
 
     List<Episode> findByPodcastIdOrderByNumberAsc(UUID podcastId);
+
+    boolean existsByIdAndPodcast_Id(UUID id, UUID podcastId);
 }

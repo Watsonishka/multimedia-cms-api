@@ -35,8 +35,7 @@ public class ArticleController {
     }
 
     @PutMapping("/{id}")
-    public ArticleResponseDto update(@PathVariable UUID id,
-                                     @Valid @RequestBody ArticleRequestDto dto) {
+    public ArticleResponseDto update(@PathVariable UUID id, @Valid @RequestBody ArticleRequestDto dto) {
         return articleService.update(id, dto);
     }
 

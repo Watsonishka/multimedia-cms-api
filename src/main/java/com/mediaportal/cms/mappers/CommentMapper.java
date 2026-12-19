@@ -15,9 +15,7 @@ public class CommentMapper {
 
     private final CommentReplyMapper commentReplyMapper;
 
-    public Comment toEntity(
-            CommentRequestDto dto, ContentType contentType, String contentId, Date createdAt
-    ) {
+    public Comment toEntity(CommentRequestDto dto, ContentType contentType, String contentId, Date createdAt) {
         Comment comment = new Comment();
         comment.setContentType(contentType);
         comment.setContentId(contentId);

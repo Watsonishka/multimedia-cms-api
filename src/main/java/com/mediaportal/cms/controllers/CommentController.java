@@ -5,6 +5,7 @@ import com.mediaportal.cms.dtos.CommentRequestDto;
 import com.mediaportal.cms.dtos.CommentResponseDto;
 import com.mediaportal.cms.dtos.CommentUpdateRequestDto;
 import com.mediaportal.cms.exceptions.ResourceNotFoundException;
+import com.mediaportal.cms.models.CommentTarget;
 import com.mediaportal.cms.models.ContentType;
 import com.mediaportal.cms.services.CommentService;
 import jakarta.validation.Valid;
@@ -29,7 +30,7 @@ public class CommentController {
             @PathVariable UUID contentId,
             @Valid @RequestBody CommentRequestDto dto
     ) {
-        return commentService.create(toContentType(resource), contentId, dto);
+        return commentService.create(CommentTarget.forContent(toContentType(resource), contentId), dto);
     }
 
     @GetMapping
@@ -37,7 +38,7 @@ public class CommentController {
             @PathVariable String resource,
             @PathVariable UUID contentId
     ) {
-        return commentService.getAll(toContentType(resource), contentId);
+        return commentService.getAll(CommentTarget.forContent(toContentType(resource), contentId));
     }
 
     @PostMapping("/{commentId}/replies")
@@ -48,7 +49,7 @@ public class CommentController {
             @PathVariable String commentId,
             @Valid @RequestBody CommentRequestDto dto
     ) {
-        return commentService.addReply(toContentType(resource), contentId, commentId, dto);
+        return commentService.addReply(CommentTarget.forContent(toContentType(resource), contentId), commentId, dto);
     }
 
     @DeleteMapping("/{commentId}")
@@ -58,7 +59,7 @@ public class CommentController {
             @PathVariable UUID contentId,
             @PathVariable String commentId
     ) {
-        commentService.delete(toContentType(resource), contentId, commentId);
+        commentService.delete(CommentTarget.forContent(toContentType(resource), contentId), commentId);
     }
 
     @PatchMapping("/{commentId}")
@@ -69,7 +70,7 @@ public class CommentController {
             @PathVariable String commentId,
             @Valid @RequestBody CommentUpdateRequestDto dto
     ) {
-        commentService.edit(toContentType(resource), contentId, commentId, dto);
+        commentService.edit(CommentTarget.forContent(toContentType(resource), contentId), commentId, dto);
     }
 
     private ContentType toContentType(String resource) {

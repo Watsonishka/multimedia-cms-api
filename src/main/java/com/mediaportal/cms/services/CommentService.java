@@ -10,11 +10,9 @@ import com.mediaportal.cms.mappers.CommentMapper;
 import com.mediaportal.cms.mappers.CommentReplyMapper;
 import com.mediaportal.cms.models.Comment;
 import com.mediaportal.cms.models.CommentReply;
+import com.mediaportal.cms.models.CommentTarget;
 import com.mediaportal.cms.models.ContentType;
-import com.mediaportal.cms.repositories.ArticleRepository;
-import com.mediaportal.cms.repositories.CommentRepository;
-import com.mediaportal.cms.repositories.PodcastRepository;
-import com.mediaportal.cms.repositories.VideoRepository;
+import com.mediaportal.cms.repositories.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -37,22 +35,32 @@ public class CommentService {
     private final MongoTemplate mongoTemplate;
     private final CommentMapper commentMapper;
     private final CommentReplyMapper commentReplyMapper;
+    private final EpisodeRepository episodeRepository;
 
-    public CommentResponseDto create(ContentType contentType, UUID contentId, CommentRequestDto dto) {
-        requireContent(contentType, contentId);
+    public CommentResponseDto create(CommentTarget target, CommentRequestDto dto) {
+        requireContent(target);
+        ContentType contentType = target.contentType();
+        UUID contentId = target.contentId();
+
         Comment comment = commentMapper.toEntity(dto, contentType, contentId.toString(), new Date());
         return commentMapper.toResponseDto(commentRepository.save(comment));
     }
 
-    public List<CommentResponseDto> getAll(ContentType contentType, UUID contentId) {
-        requireContent(contentType, contentId);
+    public List<CommentResponseDto> getAll(CommentTarget target) {
+        requireContent(target);
+        ContentType contentType = target.contentType();
+        UUID contentId = target.contentId();
+
         return findRoots(contentType, contentId).stream()
                 .map(commentMapper::toResponseDto)
                 .toList();
     }
 
-    public CommentReplyResponseDto addReply(ContentType contentType, UUID contentId, String commentId, CommentRequestDto dto) {
-        requireContent(contentType, contentId);
+    public CommentReplyResponseDto addReply(CommentTarget target, String commentId, CommentRequestDto dto) {
+        requireContent(target);
+        ContentType contentType = target.contentType();
+        UUID contentId = target.contentId();
+
         CommentLocation location = findCommentLocation(contentType, contentId, commentId);
         CommentReply reply = commentReplyMapper.toEntity(dto, UUID.randomUUID().toString(), new Date());
         Update update = new Update().push(location.field("replies"), reply);
@@ -60,8 +68,11 @@ public class CommentService {
         return commentReplyMapper.toResponseDto(reply);
     }
 
-    public void delete(ContentType contentType, UUID contentId, String commentId) {
-        requireContent(contentType, contentId);
+    public void delete(CommentTarget target, String commentId) {
+        requireContent(target);
+        ContentType contentType = target.contentType();
+        UUID contentId = target.contentId();
+
         CommentLocation location = findCommentLocation(contentType, contentId, commentId);
 
         Update update = new Update()
@@ -70,8 +81,11 @@ public class CommentService {
         updateComment(contentType, contentId, commentId, location, update);
     }
 
-    public void edit(ContentType contentType, UUID contentId, String commentId, CommentUpdateRequestDto dto) {
-        requireContent(contentType, contentId);
+    public void edit(CommentTarget target, String commentId, CommentUpdateRequestDto dto) {
+        requireContent(target);
+        ContentType contentType = target.contentType();
+        UUID contentId = target.contentId();
+
         CommentLocation location = findCommentLocation(contentType, contentId, commentId);
 
         Query query = rootCommentQuery(contentType, contentId, location)
@@ -95,15 +109,26 @@ public class CommentService {
         throw commentNotFound(contentType, contentId, commentId);
     }
 
-    private void requireContent(ContentType contentType, UUID contentId) {
+    private void requireContent(CommentTarget target) {
+        ContentType contentType = target.contentType();
+        UUID contentId = target.contentId();
+
         boolean exists = switch (contentType) {
             case ARTICLE -> articleRepository.existsById(contentId);
             case VIDEO -> videoRepository.existsById(contentId);
             case PODCAST -> podcastRepository.existsById(contentId);
+            case EPISODE -> target.podcastId() != null
+                    && episodeRepository.existsByIdAndPodcast_Id(contentId, target.podcastId());
         };
 
         if (!exists) {
-            throw new ResourceNotFoundException("Материал " + contentType + " не найден: " + contentId);
+            if (contentType == ContentType.EPISODE) {
+                throw new ResourceNotFoundException(
+                        "Эпизод " + contentId + " не найден в подкасте " + target.podcastId());
+            }
+
+            throw new ResourceNotFoundException(
+                    "Материал " + contentType + " не найден: " + contentId);
         }
     }
 
