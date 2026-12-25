@@ -1,10 +1,10 @@
 package com.mediaportal.cms;
 
-import com.mediaportal.cms.dtos.ArticleRequestDto;
-import com.mediaportal.cms.mappers.ArticleMapper;
-import com.mediaportal.cms.models.Article;
-import com.mediaportal.cms.repositories.ArticleRepository;
-import com.mediaportal.cms.services.ArticleService;
+import com.mediaportal.cms.article.ArticleRequestDto;
+import com.mediaportal.cms.article.ArticleMapper;
+import com.mediaportal.cms.article.Article;
+import com.mediaportal.cms.article.ArticleRepository;
+import com.mediaportal.cms.article.ArticleService;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;

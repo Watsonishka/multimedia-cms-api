@@ -1,14 +1,14 @@
 package com.mediaportal.cms;
 
-import com.mediaportal.cms.dtos.EpisodeRequestDto;
-import com.mediaportal.cms.dtos.EpisodeResponseDto;
+import com.mediaportal.cms.episode.EpisodeRequestDto;
+import com.mediaportal.cms.episode.EpisodeResponseDto;
 import com.mediaportal.cms.exceptions.ResourceNotFoundException;
-import com.mediaportal.cms.mappers.EpisodeMapper;
-import com.mediaportal.cms.models.Episode;
-import com.mediaportal.cms.models.Podcast;
-import com.mediaportal.cms.repositories.EpisodeRepository;
-import com.mediaportal.cms.repositories.PodcastRepository;
-import com.mediaportal.cms.services.EpisodeService;
+import com.mediaportal.cms.episode.EpisodeMapper;
+import com.mediaportal.cms.episode.Episode;
+import com.mediaportal.cms.podcast.Podcast;
+import com.mediaportal.cms.episode.EpisodeRepository;
+import com.mediaportal.cms.podcast.PodcastRepository;
+import com.mediaportal.cms.episode.EpisodeService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 

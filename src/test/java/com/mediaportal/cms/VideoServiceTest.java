@@ -1,12 +1,12 @@
 package com.mediaportal.cms;
 
-import com.mediaportal.cms.dtos.VideoRequestDto;
-import com.mediaportal.cms.dtos.VideoResponseDto;
+import com.mediaportal.cms.video.VideoRequestDto;
+import com.mediaportal.cms.video.VideoResponseDto;
 import com.mediaportal.cms.exceptions.ResourceNotFoundException;
-import com.mediaportal.cms.mappers.VideoMapper;
-import com.mediaportal.cms.models.Video;
-import com.mediaportal.cms.repositories.VideoRepository;
-import com.mediaportal.cms.services.VideoService;
+import com.mediaportal.cms.video.VideoMapper;
+import com.mediaportal.cms.video.Video;
+import com.mediaportal.cms.video.VideoRepository;
+import com.mediaportal.cms.video.VideoService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 

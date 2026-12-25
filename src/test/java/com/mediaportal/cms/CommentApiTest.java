@@ -1,7 +1,7 @@
 package com.mediaportal.cms;
 
-import com.mediaportal.cms.models.Comment;
-import com.mediaportal.cms.models.ContentType;
+import com.mediaportal.cms.comment.Comment;
+import com.mediaportal.cms.comment.ContentType;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.junit.jupiter.api.AfterEach;
