@@ -1,6 +1,8 @@
 package com.mediaportal.cms;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
 
 import java.util.UUID;
@@ -15,8 +17,8 @@ class VideoApiTest extends ApiTestSupport {
     private static final String DURATION = "PT5M30S";
 
     @Test
-    void createsAndReadsVideo() throws Exception {
-        JsonNode created = create(VIDEOS, body(HEADER, URL, DURATION));
+    void stripsOuterUrlSpacesWhenCreatingVideo() throws Exception {
+        JsonNode created = create(VIDEOS, body(HEADER, "  " + URL + "  ", DURATION));
         String id = idOf(created);
         assertVideo(created, id, HEADER, URL, DURATION);
 
@@ -57,9 +59,17 @@ class VideoApiTest extends ApiTestSupport {
         assertNotFound(request("GET", path, null, 404));
     }
 
-    @Test
-    void rejectsInvalidUrl() throws Exception {
-        JsonNode response = request("POST", VIDEOS, body(HEADER, "не-ссылка", DURATION), 400);
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "не-ссылка",
+            "ftp://example.com/videos/java.mp4",
+            "https:///videos/java.mp4",
+            "https://example.com/",
+            "https://example.com/videos/my file.mp4",
+            "   "
+    })
+    void rejectsInvalidUrl(String url) throws Exception {
+        JsonNode response = request("POST", VIDEOS, body(HEADER, url, DURATION), 400);
         assertValidationError(response, "url");
     }
 

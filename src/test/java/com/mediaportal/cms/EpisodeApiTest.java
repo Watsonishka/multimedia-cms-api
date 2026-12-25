@@ -18,12 +18,15 @@ class EpisodeApiTest extends ApiTestSupport {
             """;
 
     @Test
-    void addsSecondEpisodeToExistingPodcast() throws Exception {
+    void addsSecondEpisodeAndStripsOuterUrlSpaces() throws Exception {
         JsonNode podcast = create(PODCASTS, PODCAST_BODY);
         String podcastId = idOf(podcast);
         String firstId = idOf(podcast.path("episodes").get(0));
 
-        JsonNode second = create(episodesPath(podcastId), SECOND_EPISODE);
+        String paddedEpisode = SECOND_EPISODE.replace(
+                "https://example.com/audio/episode-02.mp3",
+                "  https://example.com/audio/episode-02.mp3  ");
+        JsonNode second = create(episodesPath(podcastId), paddedEpisode);
         assertEpisode(second, podcastId, 2);
         assertSecondEpisodeData(second);
 
@@ -94,6 +97,14 @@ class EpisodeApiTest extends ApiTestSupport {
                 SECOND_EPISODE, 404);
 
         assertNotFound(response);
+    }
+
+    @Test
+    void rejectsEpisodeUrlWithoutMediaPath() throws Exception {
+        String podcastId = idOf(create(PODCASTS, PODCAST_BODY));
+        String invalidEpisode = SECOND_EPISODE.replace(
+                "https://example.com/audio/episode-02.mp3", "https://example.com/");
+        assertValidationError(request("POST", episodesPath(podcastId), invalidEpisode, 400), "url");
     }
 
     @Test

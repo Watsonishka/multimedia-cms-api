@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.validator.constraints.time.DurationMin;
 
 import java.time.Duration;
 import java.util.UUID;
@@ -41,6 +42,7 @@ public class Episode {
     private String URL;
 
     @Column(nullable = false)
+    @DurationMin(seconds = 1, message = "Длительность видео должна быть больше 0 секунд")
     private Duration duration;
 
     @ManyToOne(fetch = FetchType.LAZY)
