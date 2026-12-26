@@ -10,3 +10,6 @@ spring:
       ddl-auto: validate
   mongodb:
     uri: ${MONGO_URI:mongodb://localhost:27017/multimedia_cms_comments}
+
+springdoc:
+  override-with-generic-response: false

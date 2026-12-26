@@ -74,7 +74,12 @@ abstract class ApiTestSupport {
 
     JsonNode request(String method, String path, String body, int expectedStatus)
             throws Exception {
-        HttpResponse<String> response = send(method, path, body);
+        return request(method, path, body, "application/json", expectedStatus);
+    }
+
+    JsonNode request(String method, String path, String body, String contentType, int expectedStatus)
+            throws Exception {
+        HttpResponse<String> response = send(method, path, body, contentType);
 
         assertEquals(expectedStatus, response.statusCode(),
                 () -> method + " " + path + "\nОтвет: " + response.body());
@@ -82,7 +87,7 @@ abstract class ApiTestSupport {
         return response.body().isBlank() ? null : jsonMapper.readTree(response.body());
     }
 
-    private HttpResponse<String> send(String method, String path, String body)
+    private HttpResponse<String> send(String method, String path, String body, String contentType)
             throws Exception {
         HttpRequest.Builder request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + path))
@@ -90,7 +95,7 @@ abstract class ApiTestSupport {
                 .header("Accept", "application/json");
 
         if (body != null) {
-            request.header("Content-Type", "application/json");
+            request.header("Content-Type", contentType);
         }
 
         request.method(method, body == null
@@ -104,7 +109,7 @@ abstract class ApiTestSupport {
     @AfterEach
     void deleteCreatedRecords() {
         assertAll("Очистка созданных записей", createdPaths.stream().map(path -> () -> {
-            HttpResponse<String> response = send("DELETE", path, null);
+            HttpResponse<String> response = send("DELETE", path, null, "application/json");
             assertTrue(response.statusCode() == 204 || response.statusCode() == 404,
                     () -> "DELETE " + path + ": " + response.statusCode()
                             + " " + response.body());

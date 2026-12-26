@@ -1,5 +1,10 @@
 package com.mediaportal.cms.comment;
 
+import com.mediaportal.cms.exceptions.ApiExceptionHandler.ApiError;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+
 import com.mediaportal.cms.exceptions.ResourceNotFoundException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +21,13 @@ public class CommentController {
 
     private final CommentService commentService;
 
+    @ApiResponse(responseCode = "201", description = "Создано", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Некорректный запрос",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "404", description = "Ресурс не найден",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "415", description = "Ожидается тело запроса в формате JSON",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CommentResponseDto create(
@@ -26,6 +38,11 @@ public class CommentController {
         return commentService.create(CommentTarget.forContent(toContentType(resource), contentId), dto);
     }
 
+    @ApiResponse(responseCode = "200", description = "Успешно", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Некорректный запрос",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "404", description = "Ресурс не найден",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
     @GetMapping
     public List<CommentResponseDto> getAll(
             @PathVariable String resource,
@@ -34,6 +51,13 @@ public class CommentController {
         return commentService.getAll(CommentTarget.forContent(toContentType(resource), contentId));
     }
 
+    @ApiResponse(responseCode = "201", description = "Создано", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "Некорректный запрос",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "404", description = "Ресурс не найден",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "415", description = "Ожидается тело запроса в формате JSON",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
     @PostMapping("/{commentId}/replies")
     @ResponseStatus(HttpStatus.CREATED)
     public CommentReplyResponseDto addReply(
@@ -45,6 +69,11 @@ public class CommentController {
         return commentService.addReply(CommentTarget.forContent(toContentType(resource), contentId), commentId, dto);
     }
 
+    @ApiResponse(responseCode = "204", description = "Выполнено", content = @Content)
+    @ApiResponse(responseCode = "400", description = "Некорректный запрос",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "404", description = "Ресурс не найден",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
     @DeleteMapping("/{commentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(
@@ -55,6 +84,15 @@ public class CommentController {
         commentService.delete(CommentTarget.forContent(toContentType(resource), contentId), commentId);
     }
 
+    @ApiResponse(responseCode = "204", description = "Выполнено", content = @Content)
+    @ApiResponse(responseCode = "400", description = "Некорректный запрос",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "404", description = "Ресурс не найден",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "409", description = "Комментарий удалён",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "415", description = "Ожидается тело запроса в формате JSON",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
     @PatchMapping("/{commentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void edit(

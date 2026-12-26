@@ -1,7 +1,11 @@
 package com.mediaportal.cms.exceptions;
 
+import com.mediaportal.cms.episode.EpisodeNumberConflictException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -12,6 +16,24 @@ import java.util.List;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiError> handleMethodNotAllowed(HttpRequestMethodNotSupportedException exception) {
+        return ResponseEntity.status(exception.getStatusCode()).headers(exception.getHeaders())
+                .body(new ApiError("METHOD_NOT_ALLOWED", "Этот HTTP-метод не поддерживается", List.of()));
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ApiError> handleUnsupportedMediaType(HttpMediaTypeNotSupportedException exception) {
+        return ResponseEntity.status(exception.getStatusCode()).headers(exception.getHeaders())
+                .body(new ApiError("UNSUPPORTED_MEDIA_TYPE", "Отправьте тело запроса в формате JSON", List.of()));
+    }
+
+    @ExceptionHandler(EpisodeNumberConflictException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiError handleEpisodeNumberConflict(EpisodeNumberConflictException exception) {
+        return new ApiError("EPISODE_NUMBER_CONFLICT", exception.getMessage(), List.of());
+    }
+
     @ExceptionHandler(ResourceNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ApiError handleNotFound(ResourceNotFoundException exception) {

@@ -1,6 +1,7 @@
 package com.mediaportal.cms;
 
 import com.mediaportal.cms.episode.EpisodeRequestDto;
+import com.mediaportal.cms.episode.EpisodeNumberConflictException;
 import com.mediaportal.cms.episode.EpisodeResponseDto;
 import com.mediaportal.cms.exceptions.ResourceNotFoundException;
 import com.mediaportal.cms.episode.EpisodeMapper;
@@ -10,8 +11,11 @@ import com.mediaportal.cms.episode.EpisodeRepository;
 import com.mediaportal.cms.podcast.PodcastRepository;
 import com.mediaportal.cms.episode.EpisodeService;
 import org.junit.jupiter.api.Test;
+import org.hibernate.exception.ConstraintViolationException;
 import org.mockito.ArgumentCaptor;
+import org.springframework.dao.DataIntegrityViolationException;
 
+import java.sql.SQLException;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
@@ -45,6 +49,23 @@ class EpisodeServiceTest {
         assertSame(podcast, captor.getValue().getPodcast());
         assertEquals(3, response.getNumber());
         assertEquals(podcastId, response.getPodcastId());
+    }
+
+    @Test
+    void reportsConflictWhenEpisodeNumberIsAlreadyTaken() {
+        UUID podcastId = UUID.randomUUID();
+        when(podcasts.findById(podcastId)).thenReturn(Optional.of(new Podcast()));
+        when(episodes.findMaxNumberByPodcastId(podcastId)).thenReturn(2);
+        ConstraintViolationException violation = new ConstraintViolationException(
+                "Duplicate key", new SQLException("Duplicate key", "23505"),
+                "episodes_podcast_id_number_key");
+        when(episodes.save(any(Episode.class)))
+                .thenThrow(new DataIntegrityViolationException("Duplicate episode number", violation));
+
+        EpisodeNumberConflictException conflict = assertThrows(EpisodeNumberConflictException.class,
+                () -> service.create(podcastId, episodeRequest()));
+
+        assertEquals("Номер эпизода 3 уже занят в этом подкасте", conflict.getMessage());
     }
 
     @Test

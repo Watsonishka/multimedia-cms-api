@@ -4,6 +4,8 @@ import com.mediaportal.cms.exceptions.ResourceNotFoundException;
 import com.mediaportal.cms.podcast.Podcast;
 import com.mediaportal.cms.podcast.PodcastRepository;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -12,6 +14,8 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class EpisodeService {
+
+    private static final String UNIQUE_EPISODE_NUMBER = "episodes_podcast_id_number_key";
 
     private final EpisodeRepository episodeRepository;
     private final PodcastRepository podcastRepository;
@@ -26,7 +30,15 @@ public class EpisodeService {
         int nextNumber = episodeRepository.findMaxNumberByPodcastId(podcastId) + 1;
         episode.setNumber(nextNumber);
 
-        return episodeMapper.toResponseDto(episodeRepository.save(episode));
+        try {
+            return episodeMapper.toResponseDto(episodeRepository.save(episode));
+        } catch (DataIntegrityViolationException exception) {
+            if (exception.getCause() instanceof ConstraintViolationException violation
+                    && UNIQUE_EPISODE_NUMBER.equals(violation.getConstraintName())) {
+                throw new EpisodeNumberConflictException(nextNumber, exception);
+            }
+            throw exception;
+        }
     }
 
     public List<EpisodeResponseDto> getAllByPodcastId(UUID podcastId) {

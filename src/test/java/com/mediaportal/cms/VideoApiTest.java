@@ -8,6 +8,8 @@ import tools.jackson.databind.JsonNode;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class VideoApiTest extends ApiTestSupport {
 
@@ -48,6 +50,43 @@ class VideoApiTest extends ApiTestSupport {
 
         JsonNode fetched = request("GET", path, null, 200);
         assertVideo(fetched, id, newHeader, newUrl, newDuration);
+    }
+
+    @Test
+    void keepsVideoUnchangedAfterInvalidPut() throws Exception {
+        JsonNode created = create(VIDEOS, body(HEADER, URL, DURATION));
+        String path = VIDEOS + "/" + idOf(created);
+        JsonNode original = request("GET", path, null, 200);
+
+        JsonNode error = request("PUT", path, body("Изменённый заголовок", "", DURATION), 400);
+
+        assertValidationError(error, "url");
+        assertEquals(original, request("GET", path, null, 200));
+    }
+
+    @Test
+    void returnsStructuredErrorsForUnsupportedMethodAndMediaType() throws Exception {
+        JsonNode methodError = request("PATCH", VIDEOS + "/" + UUID.randomUUID(),
+                body(HEADER, URL, DURATION), 405);
+        assertEquals("METHOD_NOT_ALLOWED", methodError.path("code").asText());
+        assertTrue(methodError.path("errors").isArray());
+
+        JsonNode mediaTypeError = request("POST", VIDEOS, body(HEADER, URL, DURATION),
+                "text/plain", 415);
+        assertEquals("UNSUPPORTED_MEDIA_TYPE", mediaTypeError.path("code").asText());
+        assertTrue(mediaTypeError.path("errors").isArray());
+    }
+
+    @Test
+    void documentsActualVideoCreationResponses() throws Exception {
+        JsonNode responses = request("GET", "/v3/api-docs", null, 200)
+                .path("paths").path(VIDEOS).path("post").path("responses");
+
+        assertTrue(responses.has("201"));
+        assertTrue(responses.has("400"));
+        assertTrue(responses.has("415"));
+        assertFalse(responses.has("404"));
+        assertFalse(responses.has("409"));
     }
 
     @Test
