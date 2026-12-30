@@ -7,6 +7,8 @@ import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import com.mediaportal.cms.validation.MediaValidation;
+import org.hibernate.validator.constraints.time.DurationMax;
 import org.hibernate.validator.constraints.time.DurationMin;
 
 import java.time.Duration;
@@ -31,18 +33,13 @@ public class Episode {
 
     @Column(nullable = false)
     @NotBlank(message = "URL не может быть пустой")
-    @Pattern(
-            regexp = "^https?://"
-                    + "(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+"
-                    + "[A-Za-z]{2,63}"
-                    + "(?:/(?:[A-Za-z0-9._~!$&'()*+,;=:@-]|%[0-9A-Fa-f]{2})+)+"
-                    + "(?:\\?(?:[A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*)?$",
-            message = "Укажите URL с протоколом http или https, доменом и указав путь"
-    )
+    @Pattern(regexp = MediaValidation.URL_PATTERN, message = MediaValidation.URL_MESSAGE)
     private String URL;
 
     @Column(nullable = false)
-    @DurationMin(seconds = 1, message = "Длительность видео должна быть больше 0 секунд")
+    @DurationMin(seconds = 1, message = "Длительность должна быть не меньше одной секунды")
+    @DurationMax(seconds = MediaValidation.MAX_DURATION_SECONDS, nanos = MediaValidation.MAX_DURATION_NANOS,
+            message = MediaValidation.MAX_DURATION_MESSAGE)
     private Duration duration;
 
     @ManyToOne(fetch = FetchType.LAZY)

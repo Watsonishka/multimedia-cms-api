@@ -108,6 +108,14 @@ class EpisodeApiTest extends ApiTestSupport {
     }
 
     @Test
+    void rejectsDurationAboveStorageLimit() throws Exception {
+        String podcastId = idOf(create(PODCASTS, PODCAST_BODY));
+        String invalidEpisode = SECOND_EPISODE.replace("PT15M30S", "PT1000000000000S");
+
+        assertValidationError(request("POST", episodesPath(podcastId), invalidEpisode, 400), "duration");
+    }
+
+    @Test
     void rejectsZeroDuration() throws Exception {
         String podcastId = idOf(create(PODCASTS, PODCAST_BODY));
         String invalidEpisode = SECOND_EPISODE.replace("PT15M30S", "PT0S");

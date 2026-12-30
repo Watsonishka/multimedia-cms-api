@@ -113,6 +113,20 @@ class VideoApiTest extends ApiTestSupport {
     }
 
     @Test
+    void acceptsMaximumDurationWithoutLosingPrecision() throws Exception {
+        String duration = "PT999999999999.999999999S";
+        JsonNode created = create(VIDEOS, body(HEADER, URL, duration));
+
+        assertDuration(request("GET", VIDEOS + "/" + idOf(created), null, 200), duration);
+    }
+
+    @Test
+    void rejectsDurationAboveStorageLimit() throws Exception {
+        JsonNode response = request("POST", VIDEOS, body(HEADER, URL, "PT1000000000000S"), 400);
+        assertValidationError(response, "duration");
+    }
+
+    @Test
     void rejectsZeroDuration() throws Exception {
         JsonNode response = request("POST", VIDEOS, body(HEADER, URL, "PT0S"), 400);
         assertValidationError(response, "duration");
